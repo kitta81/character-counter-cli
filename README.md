@@ -1,0 +1,45 @@
+# 文字数カウンターCLI
+
+ファイルや標準入力から、文字数（空白・改行含む／空白除く）・行数・UTF-8バイト数を数えるCLIツールです。Web版 [character-counter](https://kitta81.github.io/character-counter/) のCLI版です。
+
+文字数はUnicodeコードポイント単位で数えます（サロゲートペアの絵文字は1文字）。
+
+## 使い方
+
+GitHubから直接実行できます（npmへの公開はしていません）。
+
+```bash
+# ファイルを数える
+npx github:kitta81/character-counter-cli sample.txt
+
+# 複数ファイル
+npx github:kitta81/character-counter-cli a.txt b.txt
+
+# 標準入力
+cat sample.txt | npx github:kitta81/character-counter-cli
+```
+
+出力例:
+
+```text
+sample.txt
+文字数: 6
+文字数（空白除く）: 5
+行数: 2
+バイト数: 16
+```
+
+オプション: `-h` / `--help`、`-v` / `--version`
+
+## 開発
+
+```bash
+npm ci
+npm test
+npm run typecheck
+npm run lint
+npm run build
+printf 'あいう\nえお' | node dist/cli.js
+```
+
+バージョン管理とCHANGELOG生成はrelease-please（既定の `GITHUB_TOKEN` 方式）で行います。
