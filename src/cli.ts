@@ -1,0 +1,69 @@
+#!/usr/bin/env node
+import { readFile } from "node:fs/promises";
+import { countText, formatCounts } from "./count.js";
+
+const HELP = `文字数カウンターCLI
+
+使い方:
+  character-counter-cli [ファイル...]
+  cat file.txt | character-counter-cli
+
+ファイルを指定しない場合は標準入力を数えます。
+文字数（空白・改行含む／空白除く）・行数・UTF-8バイト数を表示します。
+
+オプション:
+  -h, --help     このヘルプを表示
+  -v, --version  バージョンを表示
+`;
+
+async function readStdin(): Promise<string> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of process.stdin) {
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+  }
+  return Buffer.concat(chunks).toString("utf-8");
+}
+
+export async function main(argv: string[]): Promise<number> {
+  if (argv.includes("-h") || argv.includes("--help")) {
+    process.stdout.write(HELP);
+    return 0;
+  }
+  if (argv.includes("-v") || argv.includes("--version")) {
+    process.stdout.write("0.1.0\n");
+    return 0;
+  }
+  const unknown = argv.filter((a) => a.startsWith("-") && a !== "-");
+  if (unknown.length > 0) {
+    process.stderr.write(`不明なオプション: ${unknown.join(", ")}\n`);
+    return 1;
+  }
+  const targets = argv.filter((a) => a !== "-");
+  if (targets.length === 0) {
+    const text = await readStdin();
+    process.stdout.write(formatCounts("標準入力", countText(text)) + "\n");
+    return 0;
+  }
+  let failed = false;
+  for (const target of targets) {
+    try {
+      const text = await readFile(target, "utf-8");
+      process.stdout.write(formatCounts(target, countText(text)) + "\n");
+    } catch (error) {
+      failed = true;
+      const message = error instanceof Error ? error.message : String(error);
+      process.stderr.write(`${target}: ${message}\n`);
+    }
+  }
+  return failed ? 1 : 0;
+}
+
+main(process.argv.slice(2)).then(
+  (code) => {
+    process.exitCode = code;
+  },
+  (error) => {
+    process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
+    process.exitCode = 1;
+  },
+);

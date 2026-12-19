@@ -1,0 +1,51 @@
+import { describe, expect, it } from "vitest";
+import { countText, formatCounts } from "./count.js";
+
+describe("countText", () => {
+  it("空テキストはすべて0", () => {
+    expect(countText("")).toEqual({
+      characters: 0,
+      charactersWithoutWhitespace: 0,
+      lines: 0,
+      bytes: 0,
+    });
+  });
+
+  it("日本語の文字数・行数・バイト数を数える", () => {
+    // 「あいう」3文字×3バイト + 改行1バイト
+    expect(countText("あいう\nえお")).toEqual({
+      characters: 6,
+      charactersWithoutWhitespace: 5,
+      lines: 2,
+      bytes: 16,
+    });
+  });
+
+  it("サロゲートペアの絵文字は1文字として数える", () => {
+    const counts = countText("😀a");
+    expect(counts.characters).toBe(2);
+    expect(counts.bytes).toBe(5);
+  });
+
+  it("空白・タブ・全角スペースを除いた文字数を数える", () => {
+    expect(countText("a b\tc　d").charactersWithoutWhitespace).toBe(4);
+  });
+
+  it("末尾改行も1行として数える", () => {
+    expect(countText("a\n").lines).toBe(2);
+  });
+
+  it("CRLFとCRも改行として数える", () => {
+    expect(countText("a\r\nb\rc").lines).toBe(3);
+  });
+});
+
+describe("formatCounts", () => {
+  it("名前と各数値を表示する", () => {
+    const out = formatCounts("sample.txt", countText("abc"));
+    expect(out).toContain("sample.txt");
+    expect(out).toContain("文字数: 3");
+    expect(out).toContain("行数: 1");
+    expect(out).toContain("バイト数: 3");
+  });
+});
