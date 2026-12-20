@@ -1,12 +1,12 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { VERSION } from "./version.js";
+import { getVersion } from "./version.js";
 
-describe("VERSION", () => {
+describe("getVersion", () => {
   it("package.jsonのversionと一致する", () => {
     const pkg = JSON.parse(
       readFileSync(new URL("../package.json", import.meta.url), "utf-8"),
     ) as { version: string };
-    expect(VERSION).toBe(pkg.version);
+    expect(getVersion()).toBe(pkg.version);
   });
 });
