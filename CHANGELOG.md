@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/kitta81/character-counter-cli/compare/character-counter-cli-v0.2.0...character-counter-cli-v0.2.1) (2026-12-20)
+
+
+### 修正
+
+* --versionをpackage.jsonのversionから読むようにする ([#3](https://github.com/kitta81/character-counter-cli/issues/3)) ([222ee7b](https://github.com/kitta81/character-counter-cli/commit/222ee7bbb2f13a6aa1df1f4d4135f80c02e71661))
+
 ## [0.2.0](https://github.com/kitta81/character-counter-cli/compare/character-counter-cli-v0.1.0...character-counter-cli-v0.2.0) (2026-12-19)
 
 
