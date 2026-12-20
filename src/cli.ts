@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { readFile } from "node:fs/promises";
 import { countText, formatCounts } from "./count.js";
+import { getVersion } from "./version.js";
 
 const HELP = `文字数カウンターCLI
 
@@ -30,7 +31,7 @@ export async function main(argv: string[]): Promise<number> {
     return 0;
   }
   if (argv.includes("-v") || argv.includes("--version")) {
-    process.stdout.write("0.1.0\n");
+    process.stdout.write(`${getVersion()}\n`);
     return 0;
   }
   const unknown = argv.filter((a) => a.startsWith("-") && a !== "-");
