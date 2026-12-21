@@ -4,7 +4,7 @@
 
 ## プロジェクト概要
 
-- ファイルや標準入力から文字数（空白・改行含む／空白除く）・行数・UTF-8バイト数を数えるCLI。Web版 character-counter のCLI版
+- ファイルや標準入力から文字数（空白・改行含む／空白除く）・行数・単語数・UTF-8バイト数を数えるCLI。Web版 character-counter のCLI版
 - TypeScript + Vitest。Webテンプレートは流用せず、Pagesも使わない
 - 配布はGitHubから直接実行（`npx github:kitta81/character-counter-cli`）が既定。npm公開はしない（公開する場合は別途決定する）
 - バージョン管理とCHANGELOG生成はrelease-please（既定の `GITHUB_TOKEN` 方式、シークレットなし）
