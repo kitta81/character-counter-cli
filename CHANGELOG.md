@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/kitta81/character-counter-cli/compare/character-counter-cli-v0.2.1...character-counter-cli-v0.3.0) (2026-12-21)
+
+
+### 新機能
+
+* 単語数表示を追加する ([#6](https://github.com/kitta81/character-counter-cli/issues/6)) ([4dd4a97](https://github.com/kitta81/character-counter-cli/commit/4dd4a9745cc1570849ee3b527f01b5542257a831))
+
 ## [0.2.1](https://github.com/kitta81/character-counter-cli/compare/character-counter-cli-v0.2.0...character-counter-cli-v0.2.1) (2026-12-20)
 
 
