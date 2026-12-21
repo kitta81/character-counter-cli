@@ -15,7 +15,7 @@ export function countText(text: string): TextCounts {
   const characters = [...text].length;
   const charactersWithoutWhitespace = [...text.replace(/\s/gu, "")].length;
   const lines = text === "" ? 0 : text.split(/\r\n|\r|\n/).length;
-  const words = text.split(/\s+/u).filter((word) => word !== "").length;
+  const words = text.match(/\S+/gu)?.length ?? 0;
   const bytes = new TextEncoder().encode(text).length;
   return { characters, charactersWithoutWhitespace, lines, words, bytes };
 }
