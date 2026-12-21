@@ -7,6 +7,7 @@ describe("countText", () => {
       characters: 0,
       charactersWithoutWhitespace: 0,
       lines: 0,
+      words: 0,
       bytes: 0,
     });
   });
@@ -17,6 +18,7 @@ describe("countText", () => {
       characters: 6,
       charactersWithoutWhitespace: 5,
       lines: 2,
+      words: 2,
       bytes: 16,
     });
   });
@@ -35,6 +37,16 @@ describe("countText", () => {
     expect(countText("a\n").lines).toBe(2);
   });
 
+  it("空白文字で区切られた単語数を数える", () => {
+    expect(countText("hello world").words).toBe(2);
+    expect(countText("  hello\tworld　again\nnext  ").words).toBe(4);
+    expect(countText("あいう えお").words).toBe(2);
+  });
+
+  it("空白のみのテキストは0単語", () => {
+    expect(countText("  \t\n　").words).toBe(0);
+  });
+
   it("CRLFとCRも改行として数える", () => {
     expect(countText("a\r\nb\rc").lines).toBe(3);
   });
@@ -46,6 +58,7 @@ describe("formatCounts", () => {
     expect(out).toContain("sample.txt");
     expect(out).toContain("文字数: 3");
     expect(out).toContain("行数: 1");
+    expect(out).toContain("単語数: 1");
     expect(out).toContain("バイト数: 3");
   });
 });

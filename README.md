@@ -1,6 +1,6 @@
 # 文字数カウンターCLI
 
-ファイルや標準入力から、文字数（空白・改行含む／空白除く）・行数・UTF-8バイト数を数えるCLIツールです。Web版 [character-counter](https://kitta81.github.io/character-counter/) のCLI版です。
+ファイルや標準入力から、文字数（空白・改行含む／空白除く）・行数・単語数・UTF-8バイト数を数えるCLIツールです。単語数は空白文字で区切られたまとまりの数です。Web版 [character-counter](https://kitta81.github.io/character-counter/) のCLI版です。
 
 文字数はUnicodeコードポイント単位で数えます（サロゲートペアの絵文字は1文字）。
 
@@ -26,6 +26,7 @@ sample.txt
 文字数: 6
 文字数（空白除く）: 5
 行数: 2
+単語数: 2
 バイト数: 16
 ```
 
