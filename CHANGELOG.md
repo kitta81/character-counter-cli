@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/kitta81/character-counter-cli/compare/character-counter-cli-v0.3.0...character-counter-cli-v0.4.0) (2026-12-22)
+
+
+### 新機能
+
+* --chars/--lines オプションを追加する ([#9](https://github.com/kitta81/character-counter-cli/issues/9)) ([27b11f8](https://github.com/kitta81/character-counter-cli/commit/27b11f83a08b9ce631f42d5d6c37bfe735e56b29))
+
 ## [0.3.0](https://github.com/kitta81/character-counter-cli/compare/character-counter-cli-v0.2.1...character-counter-cli-v0.3.0) (2026-12-21)
 
 
