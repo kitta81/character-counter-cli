@@ -61,4 +61,22 @@ describe("formatCounts", () => {
     expect(out).toContain("単語数: 1");
     expect(out).toContain("バイト数: 3");
   });
+
+  it("--chars 相当では文字数だけを表示する", () => {
+    const out = formatCounts("sample.txt", countText("ab cd\nef"), { chars: true });
+    expect(out).toBe("sample.txt\n文字数: 8\n文字数（空白除く）: 6");
+  });
+
+  it("--lines 相当では行数だけを表示する", () => {
+    const out = formatCounts("sample.txt", countText("a\nb\nc"), { lines: true });
+    expect(out).toBe("sample.txt\n行数: 3");
+  });
+
+  it("--chars と --lines の併用では両方を表示し単語数・バイト数は出さない", () => {
+    const out = formatCounts("sample.txt", countText("a b\nc"), {
+      chars: true,
+      lines: true,
+    });
+    expect(out).toBe("sample.txt\n文字数: 5\n文字数（空白除く）: 3\n行数: 2");
+  });
 });

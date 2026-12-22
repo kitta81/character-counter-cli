@@ -13,6 +13,8 @@ const HELP = `文字数カウンターCLI
 文字数（空白・改行含む／空白除く）・行数・単語数・UTF-8バイト数を表示します。
 
 オプション:
+  --chars        文字数（空白含む／除く）だけを表示
+  --lines        行数だけを表示（--chars と併用可）
   -h, --help     このヘルプを表示
   -v, --version  バージョンを表示
 `;
@@ -34,22 +36,24 @@ export async function main(argv: string[]): Promise<number> {
     process.stdout.write(`${getVersion()}\n`);
     return 0;
   }
-  const unknown = argv.filter((a) => a.startsWith("-") && a !== "-");
+  const formatOptions = { chars: argv.includes("--chars"), lines: argv.includes("--lines") };
+  const known = new Set(["--chars", "--lines"]);
+  const unknown = argv.filter((a) => a.startsWith("-") && a !== "-" && !known.has(a));
   if (unknown.length > 0) {
     process.stderr.write(`不明なオプション: ${unknown.join(", ")}\n`);
     return 1;
   }
-  const targets = argv.filter((a) => a !== "-");
+  const targets = argv.filter((a) => a !== "-" && !known.has(a));
   if (targets.length === 0) {
     const text = await readStdin();
-    process.stdout.write(formatCounts("標準入力", countText(text)) + "\n");
+    process.stdout.write(formatCounts("標準入力", countText(text), formatOptions) + "\n");
     return 0;
   }
   let failed = false;
   for (const target of targets) {
     try {
       const text = await readFile(target, "utf-8");
-      process.stdout.write(formatCounts(target, countText(text)) + "\n");
+      process.stdout.write(formatCounts(target, countText(text), formatOptions) + "\n");
     } catch (error) {
       failed = true;
       const message = error instanceof Error ? error.message : String(error);

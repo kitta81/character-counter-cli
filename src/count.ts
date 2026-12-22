@@ -20,13 +20,30 @@ export function countText(text: string): TextCounts {
   return { characters, charactersWithoutWhitespace, lines, words, bytes };
 }
 
-export function formatCounts(name: string, counts: TextCounts): string {
-  return [
-    name,
-    `文字数: ${counts.characters}`,
-    `文字数（空白除く）: ${counts.charactersWithoutWhitespace}`,
-    `行数: ${counts.lines}`,
-    `単語数: ${counts.words}`,
-    `バイト数: ${counts.bytes}`,
-  ].join("\n");
+export interface FormatCountsOptions {
+  /** 文字数（空白含む／除く）だけを表示する。lines と併用可 */
+  chars?: boolean;
+  /** 行数だけを表示する。chars と併用可 */
+  lines?: boolean;
+}
+
+export function formatCounts(
+  name: string,
+  counts: TextCounts,
+  options: FormatCountsOptions = {},
+): string {
+  const filtered = options.chars === true || options.lines === true;
+  const rows = [name];
+  if (!filtered || options.chars) {
+    rows.push(`文字数: ${counts.characters}`);
+    rows.push(`文字数（空白除く）: ${counts.charactersWithoutWhitespace}`);
+  }
+  if (!filtered || options.lines) {
+    rows.push(`行数: ${counts.lines}`);
+  }
+  if (!filtered) {
+    rows.push(`単語数: ${counts.words}`);
+    rows.push(`バイト数: ${counts.bytes}`);
+  }
+  return rows.join("\n");
 }
