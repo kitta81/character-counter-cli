@@ -7,6 +7,7 @@ describe("countText", () => {
       characters: 0,
       charactersWithoutWhitespace: 0,
       lines: 0,
+      nonEmptyLines: 0,
       words: 0,
       bytes: 0,
     });
@@ -18,6 +19,7 @@ describe("countText", () => {
       characters: 6,
       charactersWithoutWhitespace: 5,
       lines: 2,
+      nonEmptyLines: 2,
       words: 2,
       bytes: 16,
     });
@@ -58,6 +60,7 @@ describe("formatCounts", () => {
     expect(out).toContain("sample.txt");
     expect(out).toContain("文字数: 3");
     expect(out).toContain("行数: 1");
+    expect(out).toContain("行数（空行を除く）: 1");
     expect(out).toContain("単語数: 1");
     expect(out).toContain("バイト数: 3");
   });
@@ -69,7 +72,7 @@ describe("formatCounts", () => {
 
   it("--lines 相当では行数だけを表示する", () => {
     const out = formatCounts("sample.txt", countText("a\nb\nc"), { lines: true });
-    expect(out).toBe("sample.txt\n行数: 3");
+    expect(out).toBe("sample.txt\n行数: 3\n行数（空行を除く）: 3");
   });
 
   it("--chars と --lines の併用では両方を表示し単語数・バイト数は出さない", () => {
@@ -77,7 +80,7 @@ describe("formatCounts", () => {
       chars: true,
       lines: true,
     });
-    expect(out).toBe("sample.txt\n文字数: 5\n文字数（空白除く）: 3\n行数: 2");
+    expect(out).toBe("sample.txt\n文字数: 5\n文字数（空白除く）: 3\n行数: 2\n行数（空行を除く）: 2");
   });
 });
 
@@ -87,6 +90,7 @@ describe("sumCounts", () => {
       characters: 11,
       charactersWithoutWhitespace: 9,
       lines: 3,
+      nonEmptyLines: 3,
       words: 4,
       bytes: 21,
     });
@@ -97,8 +101,23 @@ describe("sumCounts", () => {
       characters: 0,
       charactersWithoutWhitespace: 0,
       lines: 0,
+      nonEmptyLines: 0,
       words: 0,
       bytes: 0,
     });
+  });
+});
+
+describe("countText 空行を除いた行数", () => {
+  it("空行と空白だけの行を除いて数える", () => {
+    const counts = countText("一行目\n\n   \n二行目\n");
+    expect(counts.lines).toBe(5);
+    expect(counts.nonEmptyLines).toBe(2);
+  });
+
+  it("末尾改行の空行を除き、空白だけのテキストは0", () => {
+    expect(countText("a\n").nonEmptyLines).toBe(1);
+    expect(countText("  \n　\n").nonEmptyLines).toBe(0);
+    expect(countText("a\r\n\r\nb").nonEmptyLines).toBe(2);
   });
 });
