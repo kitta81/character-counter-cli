@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0](https://github.com/kitta81/character-counter-cli/compare/character-counter-cli-v0.4.0...character-counter-cli-v0.5.0) (2026-12-23)
+
+
+### 新機能
+
+* 空行を除いた行数を表示する ([#15](https://github.com/kitta81/character-counter-cli/issues/15)) ([c75cf02](https://github.com/kitta81/character-counter-cli/commit/c75cf0250402901e39e7c4f80c3bf88e63051135))
+* 複数ファイル指定時に合計を表示する ([#12](https://github.com/kitta81/character-counter-cli/issues/12)) ([319fdb6](https://github.com/kitta81/character-counter-cli/commit/319fdb6f50a001e8cc6709919c22c4da5578253c))
+
 ## [0.4.0](https://github.com/kitta81/character-counter-cli/compare/character-counter-cli-v0.3.0...character-counter-cli-v0.4.0) (2026-12-22)
 
 
