@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countText, formatCounts } from "./count.js";
+import { countText, formatCounts, sumCounts } from "./count.js";
 
 describe("countText", () => {
   it("空テキストはすべて0", () => {
@@ -78,5 +78,27 @@ describe("formatCounts", () => {
       lines: true,
     });
     expect(out).toBe("sample.txt\n文字数: 5\n文字数（空白除く）: 3\n行数: 2");
+  });
+});
+
+describe("sumCounts", () => {
+  it("複数ファイル分の各項目を合計する", () => {
+    expect(sumCounts([countText("あいう\nえお"), countText("ab cd")])).toEqual({
+      characters: 11,
+      charactersWithoutWhitespace: 9,
+      lines: 3,
+      words: 4,
+      bytes: 21,
+    });
+  });
+
+  it("空の配列はすべて0", () => {
+    expect(sumCounts([])).toEqual({
+      characters: 0,
+      charactersWithoutWhitespace: 0,
+      lines: 0,
+      words: 0,
+      bytes: 0,
+    });
   });
 });
