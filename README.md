@@ -12,7 +12,7 @@ GitHubから直接実行できます（npmへの公開はしていません）�
 # ファイルを数える
 npx github:kitta81/character-counter-cli sample.txt
 
-# 複数ファイル
+# 複数ファイル（最後に合計も表示）
 npx github:kitta81/character-counter-cli a.txt b.txt
 
 # 標準入力

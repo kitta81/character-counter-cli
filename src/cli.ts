@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { readFile } from "node:fs/promises";
-import { countText, formatCounts } from "./count.js";
+import { countText, formatCounts, sumCounts, type TextCounts } from "./count.js";
 import { getVersion } from "./version.js";
 
 const HELP = `文字数カウンターCLI
@@ -50,15 +50,21 @@ export async function main(argv: string[]): Promise<number> {
     return 0;
   }
   let failed = false;
+  const counted: TextCounts[] = [];
   for (const target of targets) {
     try {
       const text = await readFile(target, "utf-8");
-      process.stdout.write(formatCounts(target, countText(text), formatOptions) + "\n");
+      const counts = countText(text);
+      counted.push(counts);
+      process.stdout.write(formatCounts(target, counts, formatOptions) + "\n");
     } catch (error) {
       failed = true;
       const message = error instanceof Error ? error.message : String(error);
       process.stderr.write(`${target}: ${message}\n`);
     }
+  }
+  if (targets.length >= 2 && counted.length > 0) {
+    process.stdout.write(formatCounts("合計", sumCounts(counted), formatOptions) + "\n");
   }
   return failed ? 1 : 0;
 }
