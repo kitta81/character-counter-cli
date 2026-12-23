@@ -47,3 +47,18 @@ export function formatCounts(
   }
   return rows.join("\n");
 }
+
+/** 複数ファイル分の集計を項目ごとに合計する（空の配列はすべて0）。 */
+export function sumCounts(list: TextCounts[]): TextCounts {
+  return list.reduce<TextCounts>(
+    (total, counts) => ({
+      characters: total.characters + counts.characters,
+      charactersWithoutWhitespace:
+        total.charactersWithoutWhitespace + counts.charactersWithoutWhitespace,
+      lines: total.lines + counts.lines,
+      words: total.words + counts.words,
+      bytes: total.bytes + counts.bytes,
+    }),
+    { characters: 0, charactersWithoutWhitespace: 0, lines: 0, words: 0, bytes: 0 },
+  );
+}
