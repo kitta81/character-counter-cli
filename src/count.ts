@@ -5,6 +5,8 @@ export interface TextCounts {
   charactersWithoutWhitespace: number;
   /** 行数（空テキストは0、末尾改行も1行として数える） */
   lines: number;
+  /** 空行（空白だけの行を含む）を除いた行数 */
+  nonEmptyLines: number;
   /** 単語数（空白文字で区切られた非空のまとまりの数） */
   words: number;
   /** UTF-8バイト数 */
@@ -14,10 +16,12 @@ export interface TextCounts {
 export function countText(text: string): TextCounts {
   const characters = [...text].length;
   const charactersWithoutWhitespace = [...text.replace(/\s/gu, "")].length;
-  const lines = text === "" ? 0 : text.split(/\r\n|\r|\n/).length;
+  const lineList = text === "" ? [] : text.split(/\r\n|\r|\n/);
+  const lines = lineList.length;
+  const nonEmptyLines = lineList.filter((line) => line.trim() !== "").length;
   const words = text.match(/\S+/gu)?.length ?? 0;
   const bytes = new TextEncoder().encode(text).length;
-  return { characters, charactersWithoutWhitespace, lines, words, bytes };
+  return { characters, charactersWithoutWhitespace, lines, nonEmptyLines, words, bytes };
 }
 
 export interface FormatCountsOptions {
@@ -40,6 +44,7 @@ export function formatCounts(
   }
   if (!filtered || options.lines) {
     rows.push(`行数: ${counts.lines}`);
+    rows.push(`行数（空行を除く）: ${counts.nonEmptyLines}`);
   }
   if (!filtered) {
     rows.push(`単語数: ${counts.words}`);
@@ -56,9 +61,10 @@ export function sumCounts(list: TextCounts[]): TextCounts {
       charactersWithoutWhitespace:
         total.charactersWithoutWhitespace + counts.charactersWithoutWhitespace,
       lines: total.lines + counts.lines,
+      nonEmptyLines: total.nonEmptyLines + counts.nonEmptyLines,
       words: total.words + counts.words,
       bytes: total.bytes + counts.bytes,
     }),
-    { characters: 0, charactersWithoutWhitespace: 0, lines: 0, words: 0, bytes: 0 },
+    { characters: 0, charactersWithoutWhitespace: 0, lines: 0, nonEmptyLines: 0, words: 0, bytes: 0 },
   );
 }
