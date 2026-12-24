@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countText, formatCounts, sumCounts } from "./count.js";
+import { countText, formatCounts, formatCountsJson, sumCounts } from "./count.js";
 
 describe("countText", () => {
   it("空テキストはすべて0", () => {
@@ -132,5 +132,36 @@ describe("countText 空行を除いた行数", () => {
     expect(countText("a\n").nonEmptyLines).toBe(1);
     expect(countText("  \n　\n").nonEmptyLines).toBe(0);
     expect(countText("a\r\n\r\nb").nonEmptyLines).toBe(2);
+  });
+});
+
+describe("formatCountsJson", () => {
+  it("全項目をJSON文字列で返す", () => {
+    const out = formatCountsJson("sample.txt", countText("あいう\nえお"));
+    expect(JSON.parse(out)).toEqual({
+      name: "sample.txt",
+      characters: 6,
+      charactersWithoutWhitespace: 5,
+      lines: 2,
+      nonEmptyLines: 2,
+      words: 2,
+      bytes: 16,
+    });
+  });
+
+  it("絞り込み指定時は指定項目のキーだけを含める", () => {
+    expect(JSON.parse(formatCountsJson("sample.txt", countText("abc"), { bytes: true }))).toEqual({
+      name: "sample.txt",
+      bytes: 3,
+    });
+    expect(
+      JSON.parse(formatCountsJson("sample.txt", countText("a b\nc"), { chars: true, lines: true })),
+    ).toEqual({
+      name: "sample.txt",
+      characters: 5,
+      charactersWithoutWhitespace: 3,
+      lines: 2,
+      nonEmptyLines: 2,
+    });
   });
 });
