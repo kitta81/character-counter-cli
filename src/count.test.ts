@@ -82,6 +82,19 @@ describe("formatCounts", () => {
     });
     expect(out).toBe("sample.txt\n文字数: 5\n文字数（空白除く）: 3\n行数: 2\n行数（空行を除く）: 2");
   });
+
+  it("--bytes 相当ではバイト数だけを表示する", () => {
+    const out = formatCounts("sample.txt", countText("あいう\nえお"), { bytes: true });
+    expect(out).toBe("sample.txt\nバイト数: 16");
+  });
+
+  it("--chars と --bytes の併用では両方を表示し行数・単語数は出さない", () => {
+    const out = formatCounts("sample.txt", countText("a b\nc"), {
+      chars: true,
+      bytes: true,
+    });
+    expect(out).toBe("sample.txt\n文字数: 5\n文字数（空白除く）: 3\nバイト数: 5");
+  });
 });
 
 describe("sumCounts", () => {
