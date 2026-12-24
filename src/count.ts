@@ -29,6 +29,8 @@ export interface FormatCountsOptions {
   chars?: boolean;
   /** 行数だけを表示する。chars と併用可 */
   lines?: boolean;
+  /** バイト数だけを表示する。chars / lines と併用可 */
+  bytes?: boolean;
 }
 
 export function formatCounts(
@@ -36,7 +38,7 @@ export function formatCounts(
   counts: TextCounts,
   options: FormatCountsOptions = {},
 ): string {
-  const filtered = options.chars === true || options.lines === true;
+  const filtered = options.chars === true || options.lines === true || options.bytes === true;
   const rows = [name];
   if (!filtered || options.chars) {
     rows.push(`文字数: ${counts.characters}`);
@@ -48,6 +50,8 @@ export function formatCounts(
   }
   if (!filtered) {
     rows.push(`単語数: ${counts.words}`);
+  }
+  if (!filtered || options.bytes) {
     rows.push(`バイト数: ${counts.bytes}`);
   }
   return rows.join("\n");
