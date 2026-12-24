@@ -15,6 +15,7 @@ const HELP = `文字数カウンターCLI
 オプション:
   --chars        文字数（空白含む／除く）だけを表示
   --lines        行数だけを表示（--chars と併用可）
+  --bytes        バイト数だけを表示（--chars / --lines と併用可）
   -h, --help     このヘルプを表示
   -v, --version  バージョンを表示
 `;
@@ -36,8 +37,12 @@ export async function main(argv: string[]): Promise<number> {
     process.stdout.write(`${getVersion()}\n`);
     return 0;
   }
-  const formatOptions = { chars: argv.includes("--chars"), lines: argv.includes("--lines") };
-  const known = new Set(["--chars", "--lines"]);
+  const formatOptions = {
+    chars: argv.includes("--chars"),
+    lines: argv.includes("--lines"),
+    bytes: argv.includes("--bytes"),
+  };
+  const known = new Set(["--chars", "--lines", "--bytes"]);
   const unknown = argv.filter((a) => a.startsWith("-") && a !== "-" && !known.has(a));
   if (unknown.length > 0) {
     process.stderr.write(`不明なオプション: ${unknown.join(", ")}\n`);
