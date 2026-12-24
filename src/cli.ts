@@ -1,6 +1,13 @@
 #!/usr/bin/env node
 import { readFile } from "node:fs/promises";
-import { countText, formatCounts, sumCounts, type TextCounts } from "./count.js";
+import {
+  countText,
+  formatCounts,
+  formatCountsJson,
+  sumCounts,
+  type FormatCountsOptions,
+  type TextCounts,
+} from "./count.js";
 import { getVersion } from "./version.js";
 
 const HELP = `文字数カウンターCLI
@@ -16,6 +23,7 @@ const HELP = `文字数カウンターCLI
   --chars        文字数（空白含む／除く）だけを表示
   --lines        行数だけを表示（--chars と併用可）
   --bytes        バイト数だけを表示（--chars / --lines と併用可）
+  --json         JSON形式（1対象につき1行）で表示
   -h, --help     このヘルプを表示
   -v, --version  バージョンを表示
 `;
@@ -42,7 +50,10 @@ export async function main(argv: string[]): Promise<number> {
     lines: argv.includes("--lines"),
     bytes: argv.includes("--bytes"),
   };
-  const known = new Set(["--chars", "--lines", "--bytes"]);
+  const known = new Set(["--chars", "--lines", "--bytes", "--json"]);
+  const json = argv.includes("--json");
+  const format = (name: string, counts: TextCounts, options: FormatCountsOptions): string =>
+    json ? formatCountsJson(name, counts, options) : formatCounts(name, counts, options);
   const unknown = argv.filter((a) => a.startsWith("-") && a !== "-" && !known.has(a));
   if (unknown.length > 0) {
     process.stderr.write(`不明なオプション: ${unknown.join(", ")}\n`);
@@ -51,7 +62,7 @@ export async function main(argv: string[]): Promise<number> {
   const targets = argv.filter((a) => a !== "-" && !known.has(a));
   if (targets.length === 0) {
     const text = await readStdin();
-    process.stdout.write(formatCounts("標準入力", countText(text), formatOptions) + "\n");
+    process.stdout.write(format("標準入力", countText(text), formatOptions) + "\n");
     return 0;
   }
   let failed = false;
@@ -61,7 +72,7 @@ export async function main(argv: string[]): Promise<number> {
       const text = await readFile(target, "utf-8");
       const counts = countText(text);
       counted.push(counts);
-      process.stdout.write(formatCounts(target, counts, formatOptions) + "\n");
+      process.stdout.write(format(target, counts, formatOptions) + "\n");
     } catch (error) {
       failed = true;
       const message = error instanceof Error ? error.message : String(error);
@@ -69,7 +80,7 @@ export async function main(argv: string[]): Promise<number> {
     }
   }
   if (targets.length >= 2 && counted.length > 0) {
-    process.stdout.write(formatCounts("合計", sumCounts(counted), formatOptions) + "\n");
+    process.stdout.write(format("合計", sumCounts(counted), formatOptions) + "\n");
   }
   return failed ? 1 : 0;
 }
