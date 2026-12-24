@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.0](https://github.com/kitta81/character-counter-cli/compare/character-counter-cli-v0.5.0...character-counter-cli-v0.6.0) (2026-12-24)
+
+
+### 新機能
+
+* --bytesオプションでバイト数だけを表示できるようにする ([#17](https://github.com/kitta81/character-counter-cli/issues/17)) ([5995216](https://github.com/kitta81/character-counter-cli/commit/5995216389a3944b55076450c157ee1e300b34a3))
+* --jsonオプションでJSON形式で出力できるようにする ([#20](https://github.com/kitta81/character-counter-cli/issues/20)) ([7804214](https://github.com/kitta81/character-counter-cli/commit/7804214e3cba87f994ebaee0ca710d248c3b9f74))
+
 ## [0.5.0](https://github.com/kitta81/character-counter-cli/compare/character-counter-cli-v0.4.0...character-counter-cli-v0.5.0) (2026-12-23)
 
 

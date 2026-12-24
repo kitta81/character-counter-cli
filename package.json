@@ -1,6 +1,6 @@
 {
   "name": "character-counter-cli",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "description": "ファイルや標準入力から文字数・行数・単語数・バイト数を数えるCLI",
