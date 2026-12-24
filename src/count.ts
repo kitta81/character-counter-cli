@@ -33,6 +33,34 @@ export interface FormatCountsOptions {
   bytes?: boolean;
 }
 
+/**
+ * 集計結果を1行のJSON文字列にする（--json 用）。
+ * chars / lines / bytes の絞り込み指定時は、指定項目のキーだけを含める。
+ */
+export function formatCountsJson(
+  name: string,
+  counts: TextCounts,
+  options: FormatCountsOptions = {},
+): string {
+  const filtered = options.chars === true || options.lines === true || options.bytes === true;
+  const result: Record<string, string | number> = { name };
+  if (!filtered || options.chars) {
+    result.characters = counts.characters;
+    result.charactersWithoutWhitespace = counts.charactersWithoutWhitespace;
+  }
+  if (!filtered || options.lines) {
+    result.lines = counts.lines;
+    result.nonEmptyLines = counts.nonEmptyLines;
+  }
+  if (!filtered) {
+    result.words = counts.words;
+  }
+  if (!filtered || options.bytes) {
+    result.bytes = counts.bytes;
+  }
+  return JSON.stringify(result);
+}
+
 export function formatCounts(
   name: string,
   counts: TextCounts,
