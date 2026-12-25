@@ -165,3 +165,25 @@ describe("formatCountsJson", () => {
     });
   });
 });
+
+describe("formatCounts --words", () => {
+  it("--words 相当では単語数だけを表示する", () => {
+    const out = formatCounts("sample.txt", countText("ab cd\nef"), { words: true });
+    expect(out).toBe("sample.txt\n単語数: 3");
+  });
+
+  it("--chars と --words の併用では文字数と単語数を表示し行数・バイト数は出さない", () => {
+    const out = formatCounts("sample.txt", countText("a b\nc"), { chars: true, words: true });
+    expect(out).toBe("sample.txt\n文字数: 5\n文字数（空白除く）: 3\n単語数: 3");
+  });
+
+  it("--json と --words の併用では name と words だけを含める", () => {
+    expect(JSON.parse(formatCountsJson("sample.txt", countText("a b c"), { words: true }))).toEqual({
+      name: "sample.txt",
+      words: 3,
+    });
+    expect(
+      JSON.parse(formatCountsJson("sample.txt", countText("a b"), { lines: true, words: true })),
+    ).toEqual({ name: "sample.txt", lines: 1, nonEmptyLines: 1, words: 2 });
+  });
+});
