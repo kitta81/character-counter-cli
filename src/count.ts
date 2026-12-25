@@ -29,20 +29,23 @@ export interface FormatCountsOptions {
   chars?: boolean;
   /** 行数だけを表示する。chars と併用可 */
   lines?: boolean;
-  /** バイト数だけを表示する。chars / lines と併用可 */
+  /** バイト数だけを表示する。chars / lines / words と併用可 */
   bytes?: boolean;
+  /** 単語数だけを表示する。chars / lines / bytes と併用可 */
+  words?: boolean;
 }
 
 /**
  * 集計結果を1行のJSON文字列にする（--json 用）。
- * chars / lines / bytes の絞り込み指定時は、指定項目のキーだけを含める。
+ * chars / lines / bytes / words の絞り込み指定時は、指定項目のキーだけを含める。
  */
 export function formatCountsJson(
   name: string,
   counts: TextCounts,
   options: FormatCountsOptions = {},
 ): string {
-  const filtered = options.chars === true || options.lines === true || options.bytes === true;
+  const filtered =
+    options.chars === true || options.lines === true || options.bytes === true || options.words === true;
   const result: Record<string, string | number> = { name };
   if (!filtered || options.chars) {
     result.characters = counts.characters;
@@ -52,7 +55,7 @@ export function formatCountsJson(
     result.lines = counts.lines;
     result.nonEmptyLines = counts.nonEmptyLines;
   }
-  if (!filtered) {
+  if (!filtered || options.words) {
     result.words = counts.words;
   }
   if (!filtered || options.bytes) {
@@ -66,7 +69,8 @@ export function formatCounts(
   counts: TextCounts,
   options: FormatCountsOptions = {},
 ): string {
-  const filtered = options.chars === true || options.lines === true || options.bytes === true;
+  const filtered =
+    options.chars === true || options.lines === true || options.bytes === true || options.words === true;
   const rows = [name];
   if (!filtered || options.chars) {
     rows.push(`文字数: ${counts.characters}`);
@@ -76,7 +80,7 @@ export function formatCounts(
     rows.push(`行数: ${counts.lines}`);
     rows.push(`行数（空行を除く）: ${counts.nonEmptyLines}`);
   }
-  if (!filtered) {
+  if (!filtered || options.words) {
     rows.push(`単語数: ${counts.words}`);
   }
   if (!filtered || options.bytes) {
