@@ -20,8 +20,8 @@ const HELP = `文字数カウンターCLI
 文字数（空白・改行含む／空白除く）・行数・単語数・UTF-8バイト数を表示します。
 
 オプション:
-  --chars        文字数（空白含む／除く）だけを表示
-  --lines        行数だけを表示（--chars と併用可）
+  --chars        文字数（空白含む／除く）だけを表示（--lines / --bytes / --words と併用可）
+  --lines        行数だけを表示（--chars / --bytes / --words と併用可）
   --bytes        バイト数だけを表示（--chars / --lines / --words と併用可）
   --words        単語数だけを表示（--chars / --lines / --bytes と併用可）
   --json         JSON形式（1対象につき1行）で表示

@@ -25,9 +25,9 @@ export function countText(text: string): TextCounts {
 }
 
 export interface FormatCountsOptions {
-  /** 文字数（空白含む／除く）だけを表示する。lines と併用可 */
+  /** 文字数（空白含む／除く）だけを表示する。lines / bytes / words と併用可 */
   chars?: boolean;
-  /** 行数だけを表示する。chars と併用可 */
+  /** 行数だけを表示する。chars / bytes / words と併用可 */
   lines?: boolean;
   /** バイト数だけを表示する。chars / lines / words と併用可 */
   bytes?: boolean;
