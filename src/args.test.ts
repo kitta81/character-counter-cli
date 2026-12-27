@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extractLabel } from "./args.js";
+import { assertLabelUsable, extractLabel } from "./args.js";
 
 describe("extractLabel", () => {
   it("--label がなければラベルなしで引数をそのまま返す", () => {
@@ -36,5 +36,17 @@ describe("extractLabel", () => {
     expect(() => extractLabel(["--label", "a", "--label", "b"])).toThrow(
       /--label は1回だけ指定できます/,
     );
+  });
+});
+
+describe("assertLabelUsable", () => {
+  it("ラベルなし・対象1件以下ではエラーにならない", () => {
+    expect(() => assertLabelUsable(undefined, 2)).not.toThrow();
+    expect(() => assertLabelUsable("メモ", 0)).not.toThrow();
+    expect(() => assertLabelUsable("メモ", 1)).not.toThrow();
+  });
+
+  it("複数ファイル指定時のラベルはエラー", () => {
+    expect(() => assertLabelUsable("メモ", 2)).toThrow(/複数ファイル指定時に --label/);
   });
 });

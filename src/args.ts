@@ -18,3 +18,10 @@ export function extractLabel(argv: string[]): { label: string | undefined; rest:
   }
   return { label, rest };
 }
+
+/** 複数ファイルでは全行が同じ表示名になり区別できないため、--label を禁止する。 */
+export function assertLabelUsable(label: string | undefined, targetCount: number): void {
+  if (label !== undefined && targetCount > 1) {
+    throw new Error("複数ファイル指定時に --label オプションは使用できません");
+  }
+}

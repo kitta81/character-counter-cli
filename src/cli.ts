@@ -8,7 +8,7 @@ import {
   type FormatCountsOptions,
   type TextCounts,
 } from "./count.js";
-import { extractLabel } from "./args.js";
+import { assertLabelUsable, extractLabel } from "./args.js";
 import { getVersion } from "./version.js";
 
 const HELP = `文字数カウンターCLI
@@ -72,6 +72,12 @@ export async function main(argv: string[]): Promise<number> {
     return 1;
   }
   const targets = args.filter((a) => a !== "-" && !known.has(a));
+  try {
+    assertLabelUsable(label, targets.length);
+  } catch (error) {
+    process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
+    return 1;
+  }
   if (targets.length === 0) {
     const text = await readStdin();
     process.stdout.write(format(label ?? "標準入力", countText(text), formatOptions) + "\n");
