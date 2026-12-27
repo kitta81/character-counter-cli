@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/kitta81/character-counter-cli/compare/character-counter-cli-v0.7.0...character-counter-cli-v0.8.0) (2026-12-27)
+
+
+### 新機能
+
+* --label オプションで表示名を指定できるようにする ([#26](https://github.com/kitta81/character-counter-cli/issues/26)) ([c91a42c](https://github.com/kitta81/character-counter-cli/commit/c91a42c36b2d0ad49e05a60f4a3a2f05775417f8))
+
 ## [0.7.0](https://github.com/kitta81/character-counter-cli/compare/character-counter-cli-v0.6.0...character-counter-cli-v0.7.0) (2026-12-25)
 
 
