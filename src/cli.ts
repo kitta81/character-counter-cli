@@ -8,6 +8,7 @@ import {
   type FormatCountsOptions,
   type TextCounts,
 } from "./count.js";
+import { extractLabel } from "./args.js";
 import { getVersion } from "./version.js";
 
 const HELP = `文字数カウンターCLI
@@ -25,6 +26,7 @@ const HELP = `文字数カウンターCLI
   --bytes        バイト数だけを表示（--chars / --lines / --words と併用可）
   --words        単語数だけを表示（--chars / --lines / --bytes と併用可）
   --json         JSON形式（1対象につき1行）で表示
+  --label <名前> 表示名（既定は「標準入力」やファイルパス）を指定した名前にする
   -h, --help     このヘルプを表示
   -v, --version  バージョンを表示
 `;
@@ -46,25 +48,33 @@ export async function main(argv: string[]): Promise<number> {
     process.stdout.write(`${getVersion()}\n`);
     return 0;
   }
+  let label: string | undefined;
+  let args: string[];
+  try {
+    ({ label, rest: args } = extractLabel(argv));
+  } catch (error) {
+    process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
+    return 1;
+  }
   const formatOptions = {
-    chars: argv.includes("--chars"),
-    lines: argv.includes("--lines"),
-    bytes: argv.includes("--bytes"),
-    words: argv.includes("--words"),
+    chars: args.includes("--chars"),
+    lines: args.includes("--lines"),
+    bytes: args.includes("--bytes"),
+    words: args.includes("--words"),
   };
   const known = new Set(["--chars", "--lines", "--bytes", "--words", "--json"]);
-  const json = argv.includes("--json");
+  const json = args.includes("--json");
   const format = (name: string, counts: TextCounts, options: FormatCountsOptions): string =>
     json ? formatCountsJson(name, counts, options) : formatCounts(name, counts, options);
-  const unknown = argv.filter((a) => a.startsWith("-") && a !== "-" && !known.has(a));
+  const unknown = args.filter((a) => a.startsWith("-") && a !== "-" && !known.has(a));
   if (unknown.length > 0) {
     process.stderr.write(`不明なオプション: ${unknown.join(", ")}\n`);
     return 1;
   }
-  const targets = argv.filter((a) => a !== "-" && !known.has(a));
+  const targets = args.filter((a) => a !== "-" && !known.has(a));
   if (targets.length === 0) {
     const text = await readStdin();
-    process.stdout.write(format("標準入力", countText(text), formatOptions) + "\n");
+    process.stdout.write(format(label ?? "標準入力", countText(text), formatOptions) + "\n");
     return 0;
   }
   let failed = false;
@@ -74,7 +84,7 @@ export async function main(argv: string[]): Promise<number> {
       const text = await readFile(target, "utf-8");
       const counts = countText(text);
       counted.push(counts);
-      process.stdout.write(format(target, counts, formatOptions) + "\n");
+      process.stdout.write(format(label ?? target, counts, formatOptions) + "\n");
     } catch (error) {
       failed = true;
       const message = error instanceof Error ? error.message : String(error);
