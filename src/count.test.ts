@@ -12,6 +12,7 @@ describe("countText", () => {
       sentences: 0,
       paragraphs: 0,
       longestLineCharacters: 0,
+      shortestLineCharacters: 0,
       bytes: 0,
     });
   });
@@ -27,6 +28,7 @@ describe("countText", () => {
       sentences: 1,
       paragraphs: 1,
       longestLineCharacters: 3,
+      shortestLineCharacters: 2,
       bytes: 16,
     });
   });
@@ -114,6 +116,7 @@ describe("sumCounts", () => {
       sentences: 2,
       paragraphs: 2,
       longestLineCharacters: 5,
+      shortestLineCharacters: 2,
       bytes: 21,
     });
   });
@@ -128,6 +131,7 @@ describe("sumCounts", () => {
       sentences: 0,
       paragraphs: 0,
       longestLineCharacters: 0,
+      shortestLineCharacters: 0,
       bytes: 0,
     });
   });
@@ -160,6 +164,7 @@ describe("formatCountsJson", () => {
       sentences: 1,
       paragraphs: 1,
       longestLineCharacters: 3,
+      shortestLineCharacters: 2,
       bytes: 16,
     });
   });
@@ -317,5 +322,38 @@ describe("formatCounts --longest-line", () => {
     expect(
       JSON.parse(formatCountsJson("sample.txt", countText("ab\nabcd"), { longestLine: true })),
     ).toEqual({ name: "sample.txt", longestLineCharacters: 4 });
+  });
+});
+
+describe("countText 最も短い行の文字数", () => {
+  it("空行を除いた行ごとの文字数（空白含む・改行除く）の最小値を返す", () => {
+    expect(countText("abcd\nab\nabcdef").shortestLineCharacters).toBe(2);
+    expect(countText("a b\r\ncd\re").shortestLineCharacters).toBe(1);
+    expect(countText("😀😀\na").shortestLineCharacters).toBe(1);
+    // 空白だけの行はその長さで数える
+    expect(countText("abcd\n  \nabc").shortestLineCharacters).toBe(2);
+  });
+  it("末尾改行の空行は対象外で、空テキスト・空行だけでは0", () => {
+    expect(countText("abcd\n").shortestLineCharacters).toBe(4);
+    expect(countText("").shortestLineCharacters).toBe(0);
+    expect(countText("\n\n").shortestLineCharacters).toBe(0);
+  });
+  it("複数ファイル分は合計ではなく最小値になり、空行だけのファイルは対象外", () => {
+    expect(sumCounts([countText("abcd\nab"), countText("abcdef\nabc")]).shortestLineCharacters).toBe(2);
+    expect(sumCounts([countText("\n\n"), countText("abcd\nab")]).shortestLineCharacters).toBe(2);
+    expect(sumCounts([countText(""), countText("\n")]).shortestLineCharacters).toBe(0);
+    expect(sumCounts([]).shortestLineCharacters).toBe(0);
+  });
+});
+
+describe("formatCounts --shortest-line", () => {
+  it("--shortest-line 相当では最も短い行の文字数だけを表示する", () => {
+    const out = formatCounts("sample.txt", countText("abcd\nab"), { shortestLine: true });
+    expect(out).toBe("sample.txt\n最も短い行の文字数: 2");
+  });
+  it("--json との併用では name と shortestLineCharacters だけを含める", () => {
+    expect(
+      JSON.parse(formatCountsJson("sample.txt", countText("abcd\nab"), { shortestLine: true })),
+    ).toEqual({ name: "sample.txt", shortestLineCharacters: 2 });
   });
 });

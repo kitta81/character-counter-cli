@@ -15,6 +15,8 @@ export interface TextCounts {
   paragraphs: number;
   /** 最も長い行の文字数（空白含む・改行除く。複数ファイルでは最大値） */
   longestLineCharacters: number;
+  /** 最も短い行の文字数（空白含む・改行除く。空行は対象外、空行だけなら0。複数ファイルでは最小値） */
+  shortestLineCharacters: number;
   /** UTF-8バイト数 */
   bytes: number;
 }
@@ -63,9 +65,25 @@ export function countText(text: string): TextCounts {
       : text
           .split(/(?:\r\n|\r|\n)[ \t\u3000]*(?:\r\n|\r|\n)/)
           .filter((block) => block.trim() !== "").length;
-  const longestLineCharacters = lineList.reduce((max, line) => Math.max(max, [...line].length), 0);
+  // 最長・最短を1回の走査で求める。空行（末尾改行で生じる行を含む）は
+  // 最短行の対象外とし、空行だけなら0。巨大ファイルでも引数展開で落ちないよう reduce を使う
+  const { longestLineCharacters, shortestLineCharacters } = lineList.reduce(
+    (acc, line) => {
+      const len = [...line].length;
+      return {
+        longestLineCharacters: Math.max(acc.longestLineCharacters, len),
+        shortestLineCharacters:
+          len === 0
+            ? acc.shortestLineCharacters
+            : acc.shortestLineCharacters === 0
+              ? len
+              : Math.min(acc.shortestLineCharacters, len),
+      };
+    },
+    { longestLineCharacters: 0, shortestLineCharacters: 0 },
+  );
   const bytes = new TextEncoder().encode(text).length;
-  return { characters, charactersWithoutWhitespace, lines, nonEmptyLines, words, sentences, paragraphs, longestLineCharacters, bytes };
+  return { characters, charactersWithoutWhitespace, lines, nonEmptyLines, words, sentences, paragraphs, longestLineCharacters, shortestLineCharacters, bytes };
 }
 
 export interface FormatCountsOptions {
@@ -85,6 +103,8 @@ export interface FormatCountsOptions {
   paragraphs?: boolean;
   /** 最も長い行の文字数だけを表示する。他の絞り込みと併用可 */
   longestLine?: boolean;
+  /** 最も短い行の文字数だけを表示する。他の絞り込みと併用可 */
+  shortestLine?: boolean;
 }
 
 /**
@@ -104,7 +124,8 @@ export function formatCountsJson(
     options.nonempty === true ||
     options.sentences === true ||
     options.paragraphs === true ||
-    options.longestLine === true;
+    options.longestLine === true ||
+    options.shortestLine === true;
   const result: Record<string, string | number> = { name };
   if (!filtered || options.chars) {
     result.characters = counts.characters;
@@ -128,6 +149,9 @@ export function formatCountsJson(
   if (!filtered || options.longestLine) {
     result.longestLineCharacters = counts.longestLineCharacters;
   }
+  if (!filtered || options.shortestLine) {
+    result.shortestLineCharacters = counts.shortestLineCharacters;
+  }
   if (!filtered || options.bytes) {
     result.bytes = counts.bytes;
   }
@@ -147,7 +171,8 @@ export function formatCounts(
     options.nonempty === true ||
     options.sentences === true ||
     options.paragraphs === true ||
-    options.longestLine === true;
+    options.longestLine === true ||
+    options.shortestLine === true;
   const rows = [name];
   if (!filtered || options.chars) {
     rows.push(`文字数: ${counts.characters}`);
@@ -171,13 +196,16 @@ export function formatCounts(
   if (!filtered || options.longestLine) {
     rows.push(`最も長い行の文字数: ${counts.longestLineCharacters}`);
   }
+  if (!filtered || options.shortestLine) {
+    rows.push(`最も短い行の文字数: ${counts.shortestLineCharacters}`);
+  }
   if (!filtered || options.bytes) {
     rows.push(`バイト数: ${counts.bytes}`);
   }
   return rows.join("\n");
 }
 
-/** 複数ファイル分の集計を項目ごとに合計する（最も長い行の文字数だけは最大値。空の配列はすべて0）。 */
+/** 複数ファイル分の集計を項目ごとに合計する（最も長い行は最大値、最も短い行は空行だけのファイルを除いた最小値。空の配列はすべて0）。 */
 export function sumCounts(list: TextCounts[]): TextCounts {
   return list.reduce<TextCounts>(
     (total, counts) => ({
@@ -191,8 +219,13 @@ export function sumCounts(list: TextCounts[]): TextCounts {
       paragraphs: total.paragraphs + counts.paragraphs,
       // 最も長い行は合計ではなく最大値
       longestLineCharacters: Math.max(total.longestLineCharacters, counts.longestLineCharacters),
+      // 最も短い行は合計ではなく最小値。0（空行だけ）は対象外にし、全て0なら0のまま
+      shortestLineCharacters:
+        total.shortestLineCharacters === 0 || counts.shortestLineCharacters === 0
+          ? Math.max(total.shortestLineCharacters, counts.shortestLineCharacters)
+          : Math.min(total.shortestLineCharacters, counts.shortestLineCharacters),
       bytes: total.bytes + counts.bytes,
     }),
-    { characters: 0, charactersWithoutWhitespace: 0, lines: 0, nonEmptyLines: 0, words: 0, sentences: 0, paragraphs: 0, longestLineCharacters: 0, bytes: 0 },
+    { characters: 0, charactersWithoutWhitespace: 0, lines: 0, nonEmptyLines: 0, words: 0, sentences: 0, paragraphs: 0, longestLineCharacters: 0, shortestLineCharacters: 0, bytes: 0 },
   );
 }
