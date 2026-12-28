@@ -25,19 +25,21 @@ export function countText(text: string): TextCounts {
 }
 
 export interface FormatCountsOptions {
-  /** 文字数（空白含む／除く）だけを表示する。lines / bytes / words と併用可 */
+  /** 文字数（空白含む／除く）だけを表示する。lines / bytes / words / nonempty と併用可 */
   chars?: boolean;
-  /** 行数だけを表示する。chars / bytes / words と併用可 */
+  /** 行数だけを表示する。chars / bytes / words / nonempty と併用可 */
   lines?: boolean;
-  /** バイト数だけを表示する。chars / lines / words と併用可 */
+  /** バイト数だけを表示する。chars / lines / words / nonempty と併用可 */
   bytes?: boolean;
-  /** 単語数だけを表示する。chars / lines / bytes と併用可 */
+  /** 単語数だけを表示する。chars / lines / bytes / nonempty と併用可 */
   words?: boolean;
+  /** 空行を除いた行数だけを表示する。chars / lines / bytes / words と併用可 */
+  nonempty?: boolean;
 }
 
 /**
  * 集計結果を1行のJSON文字列にする（--json 用）。
- * chars / lines / bytes / words の絞り込み指定時は、指定項目のキーだけを含める。
+ * chars / lines / bytes / words / nonempty の絞り込み指定時は、指定項目のキーだけを含める。
  */
 export function formatCountsJson(
   name: string,
@@ -45,7 +47,11 @@ export function formatCountsJson(
   options: FormatCountsOptions = {},
 ): string {
   const filtered =
-    options.chars === true || options.lines === true || options.bytes === true || options.words === true;
+    options.chars === true ||
+    options.lines === true ||
+    options.bytes === true ||
+    options.words === true ||
+    options.nonempty === true;
   const result: Record<string, string | number> = { name };
   if (!filtered || options.chars) {
     result.characters = counts.characters;
@@ -53,6 +59,8 @@ export function formatCountsJson(
   }
   if (!filtered || options.lines) {
     result.lines = counts.lines;
+  }
+  if (!filtered || options.lines || options.nonempty) {
     result.nonEmptyLines = counts.nonEmptyLines;
   }
   if (!filtered || options.words) {
@@ -70,7 +78,11 @@ export function formatCounts(
   options: FormatCountsOptions = {},
 ): string {
   const filtered =
-    options.chars === true || options.lines === true || options.bytes === true || options.words === true;
+    options.chars === true ||
+    options.lines === true ||
+    options.bytes === true ||
+    options.words === true ||
+    options.nonempty === true;
   const rows = [name];
   if (!filtered || options.chars) {
     rows.push(`文字数: ${counts.characters}`);
@@ -78,6 +90,8 @@ export function formatCounts(
   }
   if (!filtered || options.lines) {
     rows.push(`行数: ${counts.lines}`);
+  }
+  if (!filtered || options.lines || options.nonempty) {
     rows.push(`行数（空行を除く）: ${counts.nonEmptyLines}`);
   }
   if (!filtered || options.words) {
