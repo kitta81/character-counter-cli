@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.9.0](https://github.com/kitta81/character-counter-cli/compare/character-counter-cli-v0.8.0...character-counter-cli-v0.9.0) (2026-12-28)
+
+
+### 新機能
+
+* 文の数だけを出す --sentences オプションを追加する ([#32](https://github.com/kitta81/character-counter-cli/issues/32)) ([306823d](https://github.com/kitta81/character-counter-cli/commit/306823dd3c51274d3dad71757da9a2c66ad4505e))
+* 空行を除いた行数だけを出す --nonempty オプションを追加する ([#29](https://github.com/kitta81/character-counter-cli/issues/29)) ([455b18c](https://github.com/kitta81/character-counter-cli/commit/455b18c3f48e0cb905b1ec2611a4ffda2f6ed84b))
+
 ## [0.8.0](https://github.com/kitta81/character-counter-cli/compare/character-counter-cli-v0.7.0...character-counter-cli-v0.8.0) (2026-12-27)
 
 
