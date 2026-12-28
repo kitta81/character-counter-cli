@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.10.0](https://github.com/kitta81/character-counter-cli/compare/character-counter-cli-v0.9.0...character-counter-cli-v0.10.0) (2026-12-28)
+
+
+### 新機能
+
+* --longest-line オプションを追加する ([#37](https://github.com/kitta81/character-counter-cli/issues/37)) ([178b68e](https://github.com/kitta81/character-counter-cli/commit/178b68eb7a00e6d0f3254b47cb3f7d5490de2eb0))
+* --paragraphs オプションを追加する ([#34](https://github.com/kitta81/character-counter-cli/issues/34)) ([60a163f](https://github.com/kitta81/character-counter-cli/commit/60a163fd75985dd19802e6ffe1dd632a1eb93003))
+
 ## [0.9.0](https://github.com/kitta81/character-counter-cli/compare/character-counter-cli-v0.8.0...character-counter-cli-v0.9.0) (2026-12-28)
 
 
