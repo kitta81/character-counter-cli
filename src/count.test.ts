@@ -10,6 +10,7 @@ describe("countText", () => {
       nonEmptyLines: 0,
       words: 0,
       sentences: 0,
+      paragraphs: 0,
       bytes: 0,
     });
   });
@@ -23,6 +24,7 @@ describe("countText", () => {
       nonEmptyLines: 2,
       words: 2,
       sentences: 1,
+      paragraphs: 1,
       bytes: 16,
     });
   });
@@ -108,6 +110,7 @@ describe("sumCounts", () => {
       nonEmptyLines: 3,
       words: 4,
       sentences: 2,
+      paragraphs: 2,
       bytes: 21,
     });
   });
@@ -120,6 +123,7 @@ describe("sumCounts", () => {
       nonEmptyLines: 0,
       words: 0,
       sentences: 0,
+      paragraphs: 0,
       bytes: 0,
     });
   });
@@ -150,6 +154,7 @@ describe("formatCountsJson", () => {
       nonEmptyLines: 2,
       words: 2,
       sentences: 1,
+      paragraphs: 1,
       bytes: 16,
     });
   });
@@ -255,5 +260,29 @@ describe("formatCounts --sentences", () => {
     expect(
       JSON.parse(formatCountsJson("sample.txt", countText("一文目。二文目"), { sentences: true })),
     ).toEqual({ name: "sample.txt", sentences: 2 });
+  });
+});
+
+describe("countText 段落数", () => {
+  it("空行で区切られたまとまりを数える", () => {
+    expect(countText("一行目\n二行目\n\n三行目\n   \n四行目").paragraphs).toBe(3);
+    expect(countText("一段落だけ").paragraphs).toBe(1);
+    expect(countText("a\r\n\r\nb\rc").paragraphs).toBe(2);
+  });
+  it("空テキスト・空白だけは0段落", () => {
+    expect(countText("").paragraphs).toBe(0);
+    expect(countText("  \n　\n").paragraphs).toBe(0);
+  });
+});
+
+describe("formatCounts --paragraphs", () => {
+  it("--paragraphs 相当では段落数だけを表示する", () => {
+    const out = formatCounts("sample.txt", countText("一\n\n二"), { paragraphs: true });
+    expect(out).toBe("sample.txt\n段落数: 2");
+  });
+  it("--json との併用では name と paragraphs だけを含める", () => {
+    expect(
+      JSON.parse(formatCountsJson("sample.txt", countText("一\n\n二"), { paragraphs: true })),
+    ).toEqual({ name: "sample.txt", paragraphs: 2 });
   });
 });

@@ -18,15 +18,16 @@ const HELP = `文字数カウンターCLI
   cat file.txt | character-counter-cli
 
 ファイルを指定しない場合は標準入力を数えます。
-文字数（空白・改行含む／空白除く）・行数・単語数・文数・UTF-8バイト数を表示します。
+文字数（空白・改行含む／空白除く）・行数・単語数・文数・段落数・UTF-8バイト数を表示します。
 
 オプション:
-  --chars        文字数（空白含む／除く）だけを表示（--lines / --bytes / --words / --nonempty / --sentences と併用可）
-  --lines        行数だけを表示（--chars / --bytes / --words / --nonempty / --sentences と併用可）
-  --bytes        バイト数だけを表示（--chars / --lines / --words / --nonempty / --sentences と併用可）
-  --words        単語数だけを表示（--chars / --lines / --bytes / --nonempty / --sentences と併用可）
-  --nonempty     空行を除いた行数だけを表示（--chars / --lines / --bytes / --words / --sentences と併用可）
-  --sentences    文数だけを表示（--chars / --lines / --bytes / --words / --nonempty と併用可）
+  --chars        文字数（空白含む／除く）だけを表示（他の絞り込みと併用可）
+  --lines        行数だけを表示（他の絞り込みと併用可）
+  --bytes        バイト数だけを表示（他の絞り込みと併用可）
+  --words        単語数だけを表示（他の絞り込みと併用可）
+  --nonempty     空行を除いた行数だけを表示（他の絞り込みと併用可）
+  --sentences    文数だけを表示（他の絞り込みと併用可）
+  --paragraphs   段落数だけを表示（他の絞り込みと併用可）
   --json         JSON形式（1対象につき1行）で表示
   --label <名前> 表示名（既定は「標準入力」やファイルパス）を指定した名前にする
   -h, --help     このヘルプを表示
@@ -65,8 +66,9 @@ export async function main(argv: string[]): Promise<number> {
     words: args.includes("--words"),
     nonempty: args.includes("--nonempty"),
     sentences: args.includes("--sentences"),
+    paragraphs: args.includes("--paragraphs"),
   };
-  const known = new Set(["--chars", "--lines", "--bytes", "--words", "--nonempty", "--sentences", "--json"]);
+  const known = new Set(["--chars", "--lines", "--bytes", "--words", "--nonempty", "--sentences", "--paragraphs", "--json"]);
   const json = args.includes("--json");
   const format = (name: string, counts: TextCounts, options: FormatCountsOptions): string =>
     json ? formatCountsJson(name, counts, options) : formatCounts(name, counts, options);
