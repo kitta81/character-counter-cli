@@ -13,6 +13,8 @@ export interface TextCounts {
   sentences: number;
   /** 段落数（空行で区切られた、空でないまとまりの数） */
   paragraphs: number;
+  /** 最も長い行の文字数（空白含む・改行除く。複数ファイルでは最大値） */
+  longestLineCharacters: number;
   /** UTF-8バイト数 */
   bytes: number;
 }
@@ -61,8 +63,9 @@ export function countText(text: string): TextCounts {
       : text
           .split(/(?:\r\n|\r|\n)[ \t\u3000]*(?:\r\n|\r|\n)/)
           .filter((block) => block.trim() !== "").length;
+  const longestLineCharacters = lineList.reduce((max, line) => Math.max(max, [...line].length), 0);
   const bytes = new TextEncoder().encode(text).length;
-  return { characters, charactersWithoutWhitespace, lines, nonEmptyLines, words, sentences, paragraphs, bytes };
+  return { characters, charactersWithoutWhitespace, lines, nonEmptyLines, words, sentences, paragraphs, longestLineCharacters, bytes };
 }
 
 export interface FormatCountsOptions {
@@ -80,6 +83,8 @@ export interface FormatCountsOptions {
   sentences?: boolean;
   /** 段落数だけを表示する。他の絞り込みと併用可 */
   paragraphs?: boolean;
+  /** 最も長い行の文字数だけを表示する。他の絞り込みと併用可 */
+  longestLine?: boolean;
 }
 
 /**
@@ -98,7 +103,8 @@ export function formatCountsJson(
     options.words === true ||
     options.nonempty === true ||
     options.sentences === true ||
-    options.paragraphs === true;
+    options.paragraphs === true ||
+    options.longestLine === true;
   const result: Record<string, string | number> = { name };
   if (!filtered || options.chars) {
     result.characters = counts.characters;
@@ -119,6 +125,9 @@ export function formatCountsJson(
   if (!filtered || options.paragraphs) {
     result.paragraphs = counts.paragraphs;
   }
+  if (!filtered || options.longestLine) {
+    result.longestLineCharacters = counts.longestLineCharacters;
+  }
   if (!filtered || options.bytes) {
     result.bytes = counts.bytes;
   }
@@ -137,7 +146,8 @@ export function formatCounts(
     options.words === true ||
     options.nonempty === true ||
     options.sentences === true ||
-    options.paragraphs === true;
+    options.paragraphs === true ||
+    options.longestLine === true;
   const rows = [name];
   if (!filtered || options.chars) {
     rows.push(`文字数: ${counts.characters}`);
@@ -158,13 +168,16 @@ export function formatCounts(
   if (!filtered || options.paragraphs) {
     rows.push(`段落数: ${counts.paragraphs}`);
   }
+  if (!filtered || options.longestLine) {
+    rows.push(`最も長い行の文字数: ${counts.longestLineCharacters}`);
+  }
   if (!filtered || options.bytes) {
     rows.push(`バイト数: ${counts.bytes}`);
   }
   return rows.join("\n");
 }
 
-/** 複数ファイル分の集計を項目ごとに合計する（空の配列はすべて0）。 */
+/** 複数ファイル分の集計を項目ごとに合計する（最も長い行の文字数だけは最大値。空の配列はすべて0）。 */
 export function sumCounts(list: TextCounts[]): TextCounts {
   return list.reduce<TextCounts>(
     (total, counts) => ({
@@ -176,8 +189,10 @@ export function sumCounts(list: TextCounts[]): TextCounts {
       words: total.words + counts.words,
       sentences: total.sentences + counts.sentences,
       paragraphs: total.paragraphs + counts.paragraphs,
+      // 最も長い行は合計ではなく最大値
+      longestLineCharacters: Math.max(total.longestLineCharacters, counts.longestLineCharacters),
       bytes: total.bytes + counts.bytes,
     }),
-    { characters: 0, charactersWithoutWhitespace: 0, lines: 0, nonEmptyLines: 0, words: 0, sentences: 0, paragraphs: 0, bytes: 0 },
+    { characters: 0, charactersWithoutWhitespace: 0, lines: 0, nonEmptyLines: 0, words: 0, sentences: 0, paragraphs: 0, longestLineCharacters: 0, bytes: 0 },
   );
 }
