@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/kitta81/character-counter-cli/compare/character-counter-cli-v0.10.0...character-counter-cli-v0.11.0) (2026-12-28)
+
+
+### 新機能
+
+* 最短行の文字数だけを出す --shortest-line オプションを追加する ([#39](https://github.com/kitta81/character-counter-cli/issues/39)) ([c02f4d4](https://github.com/kitta81/character-counter-cli/commit/c02f4d4ec247297622702437b84c49b71c492283))
+
 ## [0.10.0](https://github.com/kitta81/character-counter-cli/compare/character-counter-cli-v0.9.0...character-counter-cli-v0.10.0) (2026-12-28)
 
 
