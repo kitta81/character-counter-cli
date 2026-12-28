@@ -11,6 +11,8 @@ export interface TextCounts {
   words: number;
   /** 文数（文末記号で区切られた文の数。文末記号のない末尾の断片も1文） */
   sentences: number;
+  /** 段落数（空行で区切られた、空でないまとまりの数） */
+  paragraphs: number;
   /** UTF-8バイト数 */
   bytes: number;
 }
@@ -53,8 +55,14 @@ export function countText(text: string): TextCounts {
   const nonEmptyLines = lineList.filter((line) => /\S/.test(line)).length;
   const words = text.match(/\S+/gu)?.length ?? 0;
   const sentences = countSentences(text);
+  const paragraphs =
+    text.trim() === ""
+      ? 0
+      : text
+          .split(/(?:\r\n|\r|\n)[ \t\u3000]*(?:\r\n|\r|\n)/)
+          .filter((block) => block.trim() !== "").length;
   const bytes = new TextEncoder().encode(text).length;
-  return { characters, charactersWithoutWhitespace, lines, nonEmptyLines, words, sentences, bytes };
+  return { characters, charactersWithoutWhitespace, lines, nonEmptyLines, words, sentences, paragraphs, bytes };
 }
 
 export interface FormatCountsOptions {
@@ -70,11 +78,13 @@ export interface FormatCountsOptions {
   nonempty?: boolean;
   /** 文数だけを表示する。chars / lines / bytes / words / nonempty と併用可 */
   sentences?: boolean;
+  /** 段落数だけを表示する。他の絞り込みと併用可 */
+  paragraphs?: boolean;
 }
 
 /**
  * 集計結果を1行のJSON文字列にする（--json 用）。
- * chars / lines / bytes / words / nonempty / sentences の絞り込み指定時は、指定項目のキーだけを含める。
+ * 絞り込み指定時は、指定項目のキーだけを含める。
  */
 export function formatCountsJson(
   name: string,
@@ -87,7 +97,8 @@ export function formatCountsJson(
     options.bytes === true ||
     options.words === true ||
     options.nonempty === true ||
-    options.sentences === true;
+    options.sentences === true ||
+    options.paragraphs === true;
   const result: Record<string, string | number> = { name };
   if (!filtered || options.chars) {
     result.characters = counts.characters;
@@ -104,6 +115,9 @@ export function formatCountsJson(
   }
   if (!filtered || options.sentences) {
     result.sentences = counts.sentences;
+  }
+  if (!filtered || options.paragraphs) {
+    result.paragraphs = counts.paragraphs;
   }
   if (!filtered || options.bytes) {
     result.bytes = counts.bytes;
@@ -122,7 +136,8 @@ export function formatCounts(
     options.bytes === true ||
     options.words === true ||
     options.nonempty === true ||
-    options.sentences === true;
+    options.sentences === true ||
+    options.paragraphs === true;
   const rows = [name];
   if (!filtered || options.chars) {
     rows.push(`文字数: ${counts.characters}`);
@@ -139,6 +154,9 @@ export function formatCounts(
   }
   if (!filtered || options.sentences) {
     rows.push(`文数: ${counts.sentences}`);
+  }
+  if (!filtered || options.paragraphs) {
+    rows.push(`段落数: ${counts.paragraphs}`);
   }
   if (!filtered || options.bytes) {
     rows.push(`バイト数: ${counts.bytes}`);
@@ -157,8 +175,9 @@ export function sumCounts(list: TextCounts[]): TextCounts {
       nonEmptyLines: total.nonEmptyLines + counts.nonEmptyLines,
       words: total.words + counts.words,
       sentences: total.sentences + counts.sentences,
+      paragraphs: total.paragraphs + counts.paragraphs,
       bytes: total.bytes + counts.bytes,
     }),
-    { characters: 0, charactersWithoutWhitespace: 0, lines: 0, nonEmptyLines: 0, words: 0, sentences: 0, bytes: 0 },
+    { characters: 0, charactersWithoutWhitespace: 0, lines: 0, nonEmptyLines: 0, words: 0, sentences: 0, paragraphs: 0, bytes: 0 },
   );
 }
