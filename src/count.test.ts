@@ -11,6 +11,7 @@ describe("countText", () => {
       words: 0,
       sentences: 0,
       paragraphs: 0,
+      longestLineCharacters: 0,
       bytes: 0,
     });
   });
@@ -25,6 +26,7 @@ describe("countText", () => {
       words: 2,
       sentences: 1,
       paragraphs: 1,
+      longestLineCharacters: 3,
       bytes: 16,
     });
   });
@@ -111,6 +113,7 @@ describe("sumCounts", () => {
       words: 4,
       sentences: 2,
       paragraphs: 2,
+      longestLineCharacters: 5,
       bytes: 21,
     });
   });
@@ -124,6 +127,7 @@ describe("sumCounts", () => {
       words: 0,
       sentences: 0,
       paragraphs: 0,
+      longestLineCharacters: 0,
       bytes: 0,
     });
   });
@@ -155,6 +159,7 @@ describe("formatCountsJson", () => {
       words: 2,
       sentences: 1,
       paragraphs: 1,
+      longestLineCharacters: 3,
       bytes: 16,
     });
   });
@@ -284,5 +289,33 @@ describe("formatCounts --paragraphs", () => {
     expect(
       JSON.parse(formatCountsJson("sample.txt", countText("一\n\n二"), { paragraphs: true })),
     ).toEqual({ name: "sample.txt", paragraphs: 2 });
+  });
+});
+
+describe("countText 最も長い行の文字数", () => {
+  it("行ごとの文字数（空白含む・改行除く）の最大値を返す", () => {
+    expect(countText("ab\nabcd\na").longestLineCharacters).toBe(4);
+    expect(countText("a b\r\ncd\re").longestLineCharacters).toBe(3);
+    expect(countText("😀😀\na").longestLineCharacters).toBe(2);
+  });
+  it("空テキスト・空行だけでは0", () => {
+    expect(countText("").longestLineCharacters).toBe(0);
+    expect(countText("\n\n").longestLineCharacters).toBe(0);
+  });
+  it("複数ファイル分は合計ではなく最大値になる", () => {
+    expect(sumCounts([countText("abcd\na"), countText("ab\nabcdef")]).longestLineCharacters).toBe(6);
+    expect(sumCounts([]).longestLineCharacters).toBe(0);
+  });
+});
+
+describe("formatCounts --longest-line", () => {
+  it("--longest-line 相当では最も長い行の文字数だけを表示する", () => {
+    const out = formatCounts("sample.txt", countText("ab\nabcd"), { longestLine: true });
+    expect(out).toBe("sample.txt\n最も長い行の文字数: 4");
+  });
+  it("--json との併用では name と longestLineCharacters だけを含める", () => {
+    expect(
+      JSON.parse(formatCountsJson("sample.txt", countText("ab\nabcd"), { longestLine: true })),
+    ).toEqual({ name: "sample.txt", longestLineCharacters: 4 });
   });
 });
