@@ -9,6 +9,7 @@ describe("countText", () => {
       lines: 0,
       nonEmptyLines: 0,
       words: 0,
+      sentences: 0,
       bytes: 0,
     });
   });
@@ -21,6 +22,7 @@ describe("countText", () => {
       lines: 2,
       nonEmptyLines: 2,
       words: 2,
+      sentences: 1,
       bytes: 16,
     });
   });
@@ -105,6 +107,7 @@ describe("sumCounts", () => {
       lines: 3,
       nonEmptyLines: 3,
       words: 4,
+      sentences: 2,
       bytes: 21,
     });
   });
@@ -116,6 +119,7 @@ describe("sumCounts", () => {
       lines: 0,
       nonEmptyLines: 0,
       words: 0,
+      sentences: 0,
       bytes: 0,
     });
   });
@@ -145,6 +149,7 @@ describe("formatCountsJson", () => {
       lines: 2,
       nonEmptyLines: 2,
       words: 2,
+      sentences: 1,
       bytes: 16,
     });
   });
@@ -211,5 +216,44 @@ describe("formatCounts --nonempty", () => {
         formatCountsJson("sample.txt", countText("a\n\nb"), { lines: true, nonempty: true }),
       ),
     ).toEqual({ name: "sample.txt", lines: 3, nonEmptyLines: 2 });
+  });
+});
+
+describe("countText 文数", () => {
+  it("文末記号で区切られた文を数える", () => {
+    expect(countText("今日は晴れです。明日も晴れるでしょう。").sentences).toBe(2);
+    expect(countText("Hello world. How are you? Fine!").sentences).toBe(3);
+    expect(countText("本当ですか！？すごい！").sentences).toBe(2);
+  });
+
+  it("文末記号のない末尾の断片も1文として数える", () => {
+    expect(countText("終わり。続き").sentences).toBe(2);
+    expect(countText("文末記号なし").sentences).toBe(1);
+  });
+
+  it("空テキスト・空白のみは0文", () => {
+    expect(countText("").sentences).toBe(0);
+    expect(countText("  \n　").sentences).toBe(0);
+  });
+
+  it("閉じ括弧・引用符は文末に含めて数える", () => {
+    expect(countText("彼は「行く。」と言った。").sentences).toBe(2);
+  });
+
+  it("小数点は文末として数えない", () => {
+    expect(countText("円周率は3.14です。").sentences).toBe(1);
+  });
+});
+
+describe("formatCounts --sentences", () => {
+  it("--sentences 相当では文数だけを表示する", () => {
+    const out = formatCounts("sample.txt", countText("一文目。二文目。"), { sentences: true });
+    expect(out).toBe("sample.txt\n文数: 2");
+  });
+
+  it("--json との併用では name と sentences だけを含める", () => {
+    expect(
+      JSON.parse(formatCountsJson("sample.txt", countText("一文目。二文目"), { sentences: true })),
+    ).toEqual({ name: "sample.txt", sentences: 2 });
   });
 });
