@@ -187,3 +187,29 @@ describe("formatCounts --words", () => {
     ).toEqual({ name: "sample.txt", lines: 1, nonEmptyLines: 1, words: 2 });
   });
 });
+
+describe("formatCounts --nonempty", () => {
+  it("--nonempty 相当では空行を除く行数だけを表示する", () => {
+    const out = formatCounts("sample.txt", countText("a\n\n  \nb"), { nonempty: true });
+    expect(out).toBe("sample.txt\n行数（空行を除く）: 2");
+  });
+
+  it("--lines との併用では行数と空行を除く行数を重複なく表示する", () => {
+    const out = formatCounts("sample.txt", countText("a\n\nb"), {
+      lines: true,
+      nonempty: true,
+    });
+    expect(out).toBe("sample.txt\n行数: 3\n行数（空行を除く）: 2");
+  });
+
+  it("--json との併用では name と nonEmptyLines だけを含める", () => {
+    expect(
+      JSON.parse(formatCountsJson("sample.txt", countText("a\n\nb"), { nonempty: true })),
+    ).toEqual({ name: "sample.txt", nonEmptyLines: 2 });
+    expect(
+      JSON.parse(
+        formatCountsJson("sample.txt", countText("a\n\nb"), { lines: true, nonempty: true }),
+      ),
+    ).toEqual({ name: "sample.txt", lines: 3, nonEmptyLines: 2 });
+  });
+});

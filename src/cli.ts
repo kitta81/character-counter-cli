@@ -24,7 +24,8 @@ const HELP = `文字数カウンターCLI
   --chars        文字数（空白含む／除く）だけを表示（--lines / --bytes / --words と併用可）
   --lines        行数だけを表示（--chars / --bytes / --words と併用可）
   --bytes        バイト数だけを表示（--chars / --lines / --words と併用可）
-  --words        単語数だけを表示（--chars / --lines / --bytes と併用可）
+  --words        単語数だけを表示（--chars / --lines / --bytes / --nonempty と併用可）
+  --nonempty     空行を除いた行数だけを表示（--chars / --lines / --bytes / --words と併用可）
   --json         JSON形式（1対象につき1行）で表示
   --label <名前> 表示名（既定は「標準入力」やファイルパス）を指定した名前にする
   -h, --help     このヘルプを表示
@@ -61,8 +62,9 @@ export async function main(argv: string[]): Promise<number> {
     lines: args.includes("--lines"),
     bytes: args.includes("--bytes"),
     words: args.includes("--words"),
+    nonempty: args.includes("--nonempty"),
   };
-  const known = new Set(["--chars", "--lines", "--bytes", "--words", "--json"]);
+  const known = new Set(["--chars", "--lines", "--bytes", "--words", "--nonempty", "--json"]);
   const json = args.includes("--json");
   const format = (name: string, counts: TextCounts, options: FormatCountsOptions): string =>
     json ? formatCountsJson(name, counts, options) : formatCounts(name, counts, options);
