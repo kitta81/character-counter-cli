@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0](https://github.com/kitta81/character-counter-cli/compare/character-counter-cli-v0.11.0...character-counter-cli-v0.12.0) (2026-12-29)
+
+
+### 新機能
+
+* --median-line（行の中央値）オプションを追加する ([#42](https://github.com/kitta81/character-counter-cli/issues/42)) ([b503d71](https://github.com/kitta81/character-counter-cli/commit/b503d712983bf8b195a054f9a0b610f9e7d3d4a5))
+
 ## [0.11.0](https://github.com/kitta81/character-counter-cli/compare/character-counter-cli-v0.10.0...character-counter-cli-v0.11.0) (2026-12-28)
 
 
