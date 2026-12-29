@@ -18,7 +18,7 @@ const HELP = `文字数カウンターCLI
   cat file.txt | character-counter-cli
 
 ファイルを指定しない場合は標準入力を数えます。
-文字数（空白・改行含む／空白除く）・行数・単語数・文数・段落数・最も長い行／最も短い行の文字数・UTF-8バイト数を表示します。
+文字数（空白・改行含む／空白除く）・行数・単語数・文数・段落数・最も長い行／最も短い行の文字数・行の文字数の中央値・UTF-8バイト数を表示します。
 
 オプション:
   --chars        文字数（空白含む／除く）だけを表示（他の絞り込みと併用可）
@@ -30,6 +30,7 @@ const HELP = `文字数カウンターCLI
   --paragraphs   段落数だけを表示（他の絞り込みと併用可）
   --longest-line 最も長い行の文字数だけを表示（他の絞り込みと併用可。複数ファイルでは最大値）
   --shortest-line 最も短い行の文字数だけを表示（空行は対象外。他の絞り込みと併用可。複数ファイルでは最小値）
+  --median-line  行の文字数の中央値だけを表示（空行は対象外。他の絞り込みと併用可。複数ファイルでは全行の中央値）
   --json         JSON形式（1対象につき1行）で表示
   --label <名前> 表示名（既定は「標準入力」やファイルパス）を指定した名前にする
   -h, --help     このヘルプを表示
@@ -71,8 +72,9 @@ export async function main(argv: string[]): Promise<number> {
     paragraphs: args.includes("--paragraphs"),
     longestLine: args.includes("--longest-line"),
     shortestLine: args.includes("--shortest-line"),
+    medianLine: args.includes("--median-line"),
   };
-  const known = new Set(["--chars", "--lines", "--bytes", "--words", "--nonempty", "--sentences", "--paragraphs", "--longest-line", "--shortest-line", "--json"]);
+  const known = new Set(["--chars", "--lines", "--bytes", "--words", "--nonempty", "--sentences", "--paragraphs", "--longest-line", "--shortest-line", "--median-line", "--json"]);
   const json = args.includes("--json");
   const format = (name: string, counts: TextCounts, options: FormatCountsOptions): string =>
     json ? formatCountsJson(name, counts, options) : formatCounts(name, counts, options);

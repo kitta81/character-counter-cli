@@ -13,6 +13,8 @@ describe("countText", () => {
       paragraphs: 0,
       longestLineCharacters: 0,
       shortestLineCharacters: 0,
+      medianLineCharacters: 0,
+      lineLengths: [],
       bytes: 0,
     });
   });
@@ -29,6 +31,8 @@ describe("countText", () => {
       paragraphs: 1,
       longestLineCharacters: 3,
       shortestLineCharacters: 2,
+      medianLineCharacters: 2.5,
+      lineLengths: [3, 2],
       bytes: 16,
     });
   });
@@ -117,6 +121,8 @@ describe("sumCounts", () => {
       paragraphs: 2,
       longestLineCharacters: 5,
       shortestLineCharacters: 2,
+      medianLineCharacters: 3,
+      lineLengths: [3, 2, 5],
       bytes: 21,
     });
   });
@@ -132,6 +138,8 @@ describe("sumCounts", () => {
       paragraphs: 0,
       longestLineCharacters: 0,
       shortestLineCharacters: 0,
+      medianLineCharacters: 0,
+      lineLengths: [],
       bytes: 0,
     });
   });
@@ -165,6 +173,7 @@ describe("formatCountsJson", () => {
       paragraphs: 1,
       longestLineCharacters: 3,
       shortestLineCharacters: 2,
+      medianLineCharacters: 2.5,
       bytes: 16,
     });
   });
@@ -355,5 +364,38 @@ describe("formatCounts --shortest-line", () => {
     expect(
       JSON.parse(formatCountsJson("sample.txt", countText("abcd\nab"), { shortestLine: true })),
     ).toEqual({ name: "sample.txt", shortestLineCharacters: 2 });
+  });
+});
+
+describe("countText 行の中央値（--median-line）", () => {
+  it("奇数行では中央の行の長さ、空行は対象外", () => {
+    expect(countText("abcd\nab\nabcdef").medianLineCharacters).toBe(4);
+    expect(countText("abcd\n\nab\n\nabcdef\n").medianLineCharacters).toBe(4);
+    expect(countText("😀😀\na\nabc").medianLineCharacters).toBe(2);
+  });
+  it("偶数行では中央2値の平均（.5 になりうる）", () => {
+    expect(countText("ab\nabcd").medianLineCharacters).toBe(3);
+    expect(countText("a\nabcd").medianLineCharacters).toBe(2.5);
+  });
+  it("空テキスト・空行だけでは0", () => {
+    expect(countText("").medianLineCharacters).toBe(0);
+    expect(countText("\n\n").medianLineCharacters).toBe(0);
+  });
+  it("複数ファイルの合計は全行を通じた中央値（中央値の中央値ではない）", () => {
+    // 全行 [1, 100, 2, 3] の中央値は 2.5。各ファイル中央値 [50.5, 2.5] の中央値 26.5 ではない
+    expect(sumCounts([countText("a\n" + "x".repeat(100)), countText("ab\nabc")]).medianLineCharacters).toBe(2.5);
+    expect(sumCounts([]).medianLineCharacters).toBe(0);
+  });
+});
+
+describe("formatCounts --median-line", () => {
+  it("--median-line 相当では中央値だけを表示する", () => {
+    const out = formatCounts("sample.txt", countText("abcd\nab\nabcdef"), { medianLine: true });
+    expect(out).toBe("sample.txt\n行の文字数の中央値: 4");
+  });
+  it("--json との併用では name と medianLineCharacters だけを含める", () => {
+    expect(
+      JSON.parse(formatCountsJson("sample.txt", countText("abcd\nab\nabcdef"), { medianLine: true })),
+    ).toEqual({ name: "sample.txt", medianLineCharacters: 4 });
   });
 });
